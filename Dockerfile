@@ -1,4 +1,4 @@
-FROM golang:1.27.3-trixie AS build
+FROM golang:1.26.11-trixie AS build
 
 RUN apt-get update -y && \
 	apt-get install -y \

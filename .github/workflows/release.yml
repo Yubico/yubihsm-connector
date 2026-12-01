@@ -53,20 +53,15 @@ jobs:
           
           ./bin/yubihsm-connector.exe version
           ./bin/yubihsm-connector.exe --help
-          
-          cd resources/win-installer
-          
-          
-          
-          
+
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $msbuild = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild `-find 'MSBuild\Current\Bin\MSBuild.exe' | Select-Object -First 1
           if (-not $msbuild) { throw "MSBuild not found" }
-  
+          
+          cd resources/win-installer
           & $msbuild YubiHSMConnectorInstaller.sln /p:Configuration=Release
           if ($LASTEXITCODE -ne 0) { throw "MSBuild failed with exit code $LASTEXITCODE" }       
-          #& cmd /c '"C:\Program Files\Microsoft Visual Studio\2018\Enterprise\Common7\Tools\VsMSBuildCmd.bat" && msbuild YubiHSMConnectorInstaller.sln /p:Configuration=Release'
-          ls
+          
           cp x64/Release/yubihsm-connector-windows-amd64.msi ../../artifact/          
 
       - name: Upload artifact
@@ -116,8 +111,8 @@ jobs:
       fail-fast: false
       matrix:
         environment: [
-          "ubuntu:25.10",
-          "ubuntu:25.04",
+          "ubuntu:26.10",
+          "ubuntu:26.04",
           "ubuntu:24.04",
           "ubuntu:22.04",
           "debian:13",
@@ -213,8 +208,8 @@ jobs:
       fail-fast: false
       matrix:
         environment: [
-          "fedora:43",
-          "fedora:42",
+          "fedora:44",
+          "fedora:45",
         ]
         cc: [ "gcc" ]
 
