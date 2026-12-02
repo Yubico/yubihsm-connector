@@ -3,7 +3,6 @@ vendor/pkg/*
 .tags*
 version.go
 versioninfo.json
-resources/release/.vagrant
 resources/release/build
 resources/win-installer/x64/
 resources/win-installer/Debug/
