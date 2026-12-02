@@ -12,17 +12,20 @@ This package contains a connector allowing for communication with a YubiHSM 2 de
 
 %prep
 cd %{_builddir}
-rm -rf *
-cp -r $INPUT/* .
+rm -rf yubihsm-connector-source
+mkdir yubihsm-connector-source
+cp -r "$INPUT"/* yubihsm-connector-source/
 
 
 %build
+cd yubihsm-connector-source
 make GB_BUILD_FLAGS="-tags disable_seccomp"
 strip --strip-all bin/yubihsm-connector
 
 #Would be nice to use %license, but that macro does not seem to work on Centos, so the license needs to be installed manually
 
 %install
+cd yubihsm-connector-source
 mkdir -p %{buildroot}/%{_bindir}
 install -m 0755 bin/%{name} %{buildroot}/%{_bindir}/%{name}
 mkdir -p %{buildroot}/%{_prefix}/share/licenses/%{name}

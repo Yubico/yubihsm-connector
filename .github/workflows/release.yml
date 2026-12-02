@@ -53,9 +53,15 @@ jobs:
           
           ./bin/yubihsm-connector.exe version
           ./bin/yubihsm-connector.exe --help
+
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $msbuild = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild `-find 'MSBuild\Current\Bin\MSBuild.exe' | Select-Object -First 1
+          if (-not $msbuild) { throw "MSBuild not found" }
           
           cd resources/win-installer
-          & cmd /c '"C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\VsMSBuildCmd.bat" && msbuild YubiHSMConnectorInstaller.sln /p:Configuration=Release'
+          & $msbuild YubiHSMConnectorInstaller.sln /p:Configuration=Release
+          if ($LASTEXITCODE -ne 0) { throw "MSBuild failed with exit code $LASTEXITCODE" }       
+          
           cp x64/Release/yubihsm-connector-windows-amd64.msi ../../artifact/          
 
       - name: Upload artifact
@@ -105,11 +111,10 @@ jobs:
       fail-fast: false
       matrix:
         environment: [
-          "ubuntu:25.10",
-          "ubuntu:25.04",
+          "ubuntu:26.10",
+          "ubuntu:26.04",
           "ubuntu:24.04",
           "ubuntu:22.04",
-          "debian:12",
           "debian:13",
         ]
 
@@ -138,13 +143,17 @@ jobs:
           export DEBIAN_FRONTEND=noninteractive
 
           apt-get update && apt-get dist-upgrade -y
-          apt-get install -y build-essential libusb-1.0.0-dev pkg-config chrpath git curl
+          apt-get install -y build-essential libusb-1.0.0-dev pkg-config chrpath git curl adduser
           
           echo "PLATFORM = $PLATFORM"
           
-          if [ $PLATFORM = "ubuntu1804" ] || [ "$PLATFORM" = "ubuntu1604" ] || [ $PLATFORM = "ubuntu1404" ] || [ $PLATFORM = "debian10" ]; then
-            curl -L --max-redirs 2 -o - https://golang.org/dl/go1.13.8.linux-amd64.tar.gz |\
-              tar -C /usr/local -xzvf -
+          # The distro Go on these platforms is older than 1.21 and cannot parse go.mod
+          if [ "$PLATFORM" = "ubuntu2204" ] || [ "$PLATFORM" = "debian12" ]; then
+            GO_VERSION=$(awk '$1 == "toolchain" { sub("^go", "", $2); print $2 }' go.mod)
+            # Fall back to the go directive when go.mod has no toolchain line
+            GO_VERSION=${GO_VERSION:-$(awk '$1 == "go" { print $2 }' go.mod)}
+            curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" |\
+              tar -C /usr/local -xzf -
           else
             apt-get install -y golang
           fi
@@ -201,8 +210,8 @@ jobs:
       fail-fast: false
       matrix:
         environment: [
-          "fedora:43",
-          "fedora:42",
+          "fedora:44",
+          "fedora:45",
         ]
         cc: [ "gcc" ]
 
