@@ -37,7 +37,10 @@ fi
 
 export PATH=$PATH:/usr/local/go/bin:~/go/bin
 if [[ ! -x $(command -v go ) ]]; then
-  curl -L --max-redirs 2 -o - https://golang.org/dl/go1.17.linux-amd64.tar.gz |\
+  # Use the Go version required by go.mod (toolchain line if present, else the go directive)
+  GO_VERSION=$(awk '$1 == "toolchain" { sub("^go", "", $2); print $2 }' /shared/go.mod)
+  GO_VERSION=${GO_VERSION:-$(awk '$1 == "go" { print $2 }' /shared/go.mod)}
+  curl -fsSL --max-redirs 2 "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" |\
     sudo tar -C /usr/local -xzvf -
 fi
 
