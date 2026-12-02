@@ -143,7 +143,7 @@ jobs:
           export DEBIAN_FRONTEND=noninteractive
 
           apt-get update && apt-get dist-upgrade -y
-          apt-get install -y build-essential libusb-1.0.0-dev pkg-config chrpath git curl
+          apt-get install -y build-essential libusb-1.0.0-dev pkg-config chrpath git curl adduser
           
           echo "PLATFORM = $PLATFORM"
           
