@@ -150,6 +150,8 @@ jobs:
           # The distro Go on these platforms is older than 1.21 and cannot parse go.mod
           if [ "$PLATFORM" = "ubuntu2204" ] || [ "$PLATFORM" = "debian12" ]; then
             GO_VERSION=$(awk '$1 == "toolchain" { sub("^go", "", $2); print $2 }' go.mod)
+            # Fall back to the go directive when go.mod has no toolchain line
+            GO_VERSION=${GO_VERSION:-$(awk '$1 == "go" { print $2 }' go.mod)}
             curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" |\
               tar -C /usr/local -xzf -
           else
