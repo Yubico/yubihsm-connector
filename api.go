@@ -222,7 +222,7 @@ func extractHost(addr string) string {
 	if strings.Contains(addr, ":") {
 		idx := strings.LastIndex(addr, ":")
 		idx2 := 0
-		// if this is a v6 adress we need to discover in a sane way if it has port or not
+		// if this is a v6 address we need to discover in a sane way if it has port or not
 		if strings.Contains(addr, "]") {
 			idx2 = strings.Index(addr, "]")
 		}
